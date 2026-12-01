@@ -15,4 +15,5 @@ __pycache__/
 *.parcial
 duckdb-blocking-bundle.js
 sql-wasm-browser.js
+xlsx.mini.min.js
 .DS_Store

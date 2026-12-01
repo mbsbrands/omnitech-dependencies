@@ -1,6 +1,6 @@
 {
-  "versao": "1.0.0",
-  "url_base": "https://github.com/mbsbrands/omnitech-dependencies/releases/download/v1.0.0/",
+  "versao": "1.1.0",
+  "url_base": "https://github.com/mbsbrands/omnitech-dependencies/releases/download/v1.1.0/",
   "blocos": [
     {
       "nome": "ort-js",
@@ -254,6 +254,24 @@
       "nota": "Fonte da identidade da Omniteca. Embutir como @font-face em data: woff2, com o nome do arquivo como família (o peso vem da família).",
       "usado_por": [
         "imagem"
+      ]
+    },
+    {
+      "nome": "sheetjs-js",
+      "arquivo": "xlsx.mini.min.js",
+      "versao": "SheetJS 0.20.3 (build mini, xlsx.mini.min.js: lê e grava .xlsx)",
+      "origem": "tarball oficial do SheetJS, https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz (sha256 8dc73fc3b00203e72d176e85b50938627c7b086e607c682e8d3c22c02bb99fe8), package/dist/xlsx.mini.min.js. O mesmo arquivo, byte a byte, vem na republicação npm @e965/xlsx@0.20.3. O pacote xlsx do npm (parado na 0.18.5) não é usado",
+      "licenca": "Apache-2.0",
+      "arquivo_licenca": "LICENSES/Apache-2.0.txt",
+      "sha256": "0cb353f830d7288385492c83d277b058ddeac664ca51cf1393aa1fd3e2b70939",
+      "bytes": 279523,
+      "bytes_gzip": 86055,
+      "comando": "download de https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz (sha256 do tarball fixado); cópia sem alteração de package/dist/xlsx.mini.min.js (ferramentas/montar_release.py)",
+      "entrada": {},
+      "saida": {},
+      "nota": "Build mini do SheetJS; script clássico que cria o global XLSX. No navegador, ler o arquivo escolhido pela pessoa com File.arrayBuffer() e chamar XLSX.read(bytes, {type: \"array\"}); XLSX.utils.sheet_to_json e XLSX.write cuidam do resto. O código não faz pedido à rede ao ler um arquivo local: não tem fetch(, XMLHttpRequest, WebSocket, sendBeacon, importScripts nem import(. Os textos http:// dentro dele são nomes de espaço do OOXML e do ODF, não endereços acessados; readFile e readFileSync só funcionam no Node e no Deno (sistema de arquivos), e writeFile no navegador salva com um link de download. Aviso de copyright em LICENSES/Apache-2.0.txt.",
+      "usado_por": [
+        "dados"
       ]
     }
   ]

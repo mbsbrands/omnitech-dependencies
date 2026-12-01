@@ -1,5 +1,11 @@
 Licença Apache, versão 2.0 (texto padrão abaixo)
 
+Vale para o bloco sheetjs-js:
+- SheetJS 0.20.3 (xlsx.mini.min.js, do tarball oficial xlsx-0.20.3.tgz). O LICENSE do pacote é
+  este mesmo texto, com a linha de copyright no apêndice: Copyright (C) 2012-present SheetJS LLC.
+  O arquivo traz o aviso "/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */", mantido
+  sem alteração. O pacote não tem arquivo NOTICE.
+
 Vale para partes embutidas no bloco duckdb-js:
 - Apache Arrow 17.0.0 (pacote npm apache-arrow). Aviso do NOTICE.txt do pacote, copiado
   inteiro no fim deste arquivo: Copyright 2016-2024 The Apache Software Foundation.
