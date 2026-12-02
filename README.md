@@ -13,7 +13,10 @@ seu sha256, a sua origem e a sua licença.
 O git guarda só a descrição dos blocos (`manifesto.json`), as licenças e as ferramentas. Os arquivos
 grandes vão como anexos de uma *release* do GitHub.
 
-## Os blocos da v1.0.0
+## Os blocos da v1.1.0
+
+A v1.1.0 é a v1.0.0 sem nenhuma mudança (os mesmos 11 blocos, com o mesmo sha256) mais o
+SheetJS, para a skill `omniteca-dados-html` ler e gravar `.xlsx` no navegador.
 
 | Bloco | Arquivo | Para quê | Licença |
 |---|---|---|---|
@@ -28,6 +31,7 @@ grandes vão como anexos de uma *release* do GitHub.
 | `duckdb-wasm` | `duckdb-eh.wasm` | DuckDB 1.4.3 em WebAssembly | MIT |
 | `fonte-poppins-regular` | `Poppins-Regular.woff2` | Fonte da marca, peso 400 | OFL-1.1 |
 | `fonte-poppins-semibold` | `Poppins-SemiBold.woff2` | Fonte da marca, peso 600 | OFL-1.1 |
+| `sheetjs-js` | `xlsx.mini.min.js` | SheetJS 0.20.3, build mini (ler e gravar `.xlsx`); novo na v1.1.0 | Apache-2.0 |
 
 Os detalhes de cada bloco (sha256, tamanho, tamanho em gzip, origem exata, comando que o gerou, entrada
 e saída dos modelos) estão no `manifesto.json`. Os textos das licenças, com o aviso de copyright de
@@ -38,7 +42,7 @@ em `LICENSES/terceiros-onnxruntime.txt` e `LICENSES/terceiros-duckdb-wasm.txt`.
 
 1. Lê o `manifesto.json` (a skill leva uma cópia dele, da versão que usa).
 2. Baixa só os blocos de que precisa, de `url_base` + `arquivo`. Exemplo:
-   `https://github.com/mbsbrands/omnitech-dependencies/releases/download/v1.0.0/birefnet_lite_768.onnx`.
+   `https://github.com/mbsbrands/omnitech-dependencies/releases/download/v1.1.0/xlsx.mini.min.js`.
 3. Confere o sha256 de cada bloco antes de usar. Se não bater, ou se a *release* não responder, para
    e diz o que fazer: anexar os blocos no chat ou usar uma cópia local.
 4. Embute os blocos no HTML. A página final não pede nada à rede.
@@ -67,18 +71,27 @@ baixa por um endereço fixo.
 
 ## Como publicar uma versão
 
-Precisa de Python 3, Node 20 ou mais novo (para o DuckDB) e de um checkout do `editor-imagens` com os
-blocos de imagem em `html/blocos/`.
+Uma versão nova que só acrescenta blocos parte da release anterior: os blocos que já estão nela são
+baixados de lá e conferidos contra o `manifesto.json`, sem refazer nada. Só precisa de Python 3.
 
 ```sh
 # 1. testes
 python3 -m unittest discover -s testes
 
-# 2. monta dist/v1.0.0/ com os 11 blocos e o manifesto, conferindo cada sha256
-python3 ferramentas/montar_release.py --origem-imagem CAMINHO/editor-imagens/html/blocos
+# 2. monta dist/v1.1.0/ com os 12 blocos e o manifesto: os 11 da v1.0.0 vêm da release v1.0.0,
+#    o SheetJS vem do tarball oficial; cada sha256 é conferido
+python3 ferramentas/montar_release.py --de-release v1.0.0
 
 # 3. confere a pasta montada
-python3 ferramentas/verificar_release.py --pasta dist/v1.0.0
+python3 ferramentas/verificar_release.py --pasta dist/v1.1.0
+```
+
+Para refazer todos os blocos a partir das origens (como na v1.0.0), use `--origem-imagem` no lugar de
+`--de-release`. Precisa de Node 20 ou mais novo (para o DuckDB) e de um checkout do `editor-imagens`
+com os blocos de imagem em `html/blocos/`:
+
+```sh
+python3 ferramentas/montar_release.py --origem-imagem CAMINHO/editor-imagens/html/blocos
 ```
 
 O montador para no primeiro bloco que não bate e não deixa a `dist/` pela metade. No fim, ele
@@ -87,19 +100,25 @@ por quem tem a aprovação, e só depois dela:
 
 ```sh
 git push origin main
-gh release create v1.0.0 --repo mbsbrands/omnitech-dependencies ...   # o comando impresso pelo montador
+gh release create v1.1.0 --repo mbsbrands/omnitech-dependencies ...   # o comando impresso pelo montador
 python3 ferramentas/verificar_release.py   # baixa cada bloco da release publicada e confere o sha256
 ```
 
 Opções do montador:
 
+- `--de-release TAG`: baixa da release `TAG` (ex.: `v1.0.0`) os blocos que ela tem. Para se um deles tem
+  outro sha256, tamanho ou nome de arquivo no manifesto daqui (uma versão publicada não muda) ou se o
+  arquivo baixado não confere; o arquivo errado não fica no cache.
+- `--origem-imagem PASTA`: a pasta `html/blocos` do `editor-imagens` (refaz tudo a partir das origens).
 - `--origem-fontes PASTA`: onde estão os `.woff2` (padrão: `<origem-imagem>/../fonte/fontes`).
-- `--cache PASTA`: onde o sql.js e o DuckDB são baixados e montados (padrão: `~/.cache/omnitech-dependencies`).
+- `--cache PASTA`: onde a release anterior, o sql.js, o DuckDB e o SheetJS são baixados e montados (padrão: `~/.cache/omnitech-dependencies`).
 
 ## Ferramentas
 
-- `ferramentas/montar_release.py`: monta a `dist/v<versao>/`. Pega os blocos de imagem do
-  `editor-imagens`, baixa o pacote npm do sql.js 1.14.2 e gera os blocos do DuckDB.
+- `ferramentas/montar_release.py`: monta a `dist/v<versao>/`. Com `--de-release`, baixa os blocos da
+  release anterior; com `--origem-imagem`, pega os blocos de imagem do `editor-imagens`, baixa o pacote
+  npm do sql.js 1.14.2 e gera os blocos do DuckDB. Nos dois casos, baixa o tarball oficial do SheetJS
+  0.20.3 (`https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`, sha256 fixado).
 - `ferramentas/verificar_release.py`: confere a *release* publicada (`--url-base`, padrão do
   manifesto) ou uma pasta local (`--pasta`). Sai com erro e diz qual bloco falhou.
 - `ferramentas/embalar_duckdb.py`: gera `duckdb-blocking-bundle.js` e `duckdb-eh.wasm`. Usa os mesmos
@@ -161,9 +180,11 @@ python3 -m unittest discover -s testes
 - `testes/test_manifesto.py` confere o manifesto:
   - todos os campos, sha256 de 64 hexadecimais e licença conhecida, com o arquivo dela;
   - nomes sem repetição e `url_base` com a versão;
+  - os 11 blocos da v1.0.0 com o mesmo sha256 e tamanho, e o bloco `sheetjs-js` (versão, origem, licença, sha256);
   - nenhum caminho local e nenhum nome de quem roda os testes.
 - `testes/test_ferramentas.py` confere as ferramentas:
   - hash errado faz o montador parar;
+  - `--de-release`: hash errado ou bloco que mudou faz parar sem criar a `dist/`, e nada é refeito;
   - pasta completa passa;
   - o verificador reprova bloco alterado ou fora do ar;
   - os hashes fixados nas ferramentas são os do manifesto.

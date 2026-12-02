@@ -13,9 +13,24 @@ MANIFESTO = RAIZ / "manifesto.json"
 CAMPOS = ("nome", "arquivo", "versao", "origem", "licenca", "arquivo_licenca", "sha256", "bytes",
           "bytes_gzip", "comando", "entrada", "saida", "nota", "usado_por")
 LICENCAS = {"MIT", "Apache-2.0", "BSD-3-Clause", "OFL-1.1"}
-NOMES = {"ort-js", "ort-wasm", "modelo-fundo", "modelo-apagar", "modelo-melhorar", "sqljs-js", "sqljs-wasm",
-         "duckdb-js", "duckdb-wasm", "fonte-poppins-regular", "fonte-poppins-semibold"}
-URL_BASE = "https://github.com/mbsbrands/omnitech-dependencies/releases/download/v1.0.0/"
+# Os 11 blocos da v1.0.0, com o sha256 e o tamanho publicados: uma versão publicada nunca muda.
+BLOCOS_V1_0_0 = {
+    "ort-js": ("0730816731ce2cdfb06f273da065d4a1c7091eb9d1756a83b2916c8a89d015e2", 117732),
+    "ort-wasm": ("39f9f0894d478800487ed9f7dbe92618498db320cf55c8e3d89adff8dce658da", 26781914),
+    "modelo-fundo": ("e84fc0ea8363cd09859149cd9af9117dce3f8d8e21cff2bc7502d1d23c3ea2a9", 65713142),
+    "modelo-apagar": ("6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b", 28079181),
+    "modelo-melhorar": ("19ddb5fbc6ef878d7d5ebb1e353af3027b69ac3e6f75d004afecb0c0b1387147", 4866418),
+    "sqljs-js": ("35e39a73b2e0bc1c2202a4cadb23bcf7a3a77071a39c270f014402968785b95f", 45129),
+    "sqljs-wasm": ("38c14f6e379210bc942bdc4ebca44e7bfdb4318ecc1c72ca666a28fdce96670a", 658410),
+    "duckdb-js": ("4a2a65f0fd73dab71b6b3696eb5044ba1a5162f0489e50cd510414d75d8c7e90", 1364364),
+    "duckdb-wasm": ("4c221bfa59c11f24dbd750e70c90b9252eca6eec5633936e6a2ec766e55fd879", 34242586),
+    "fonte-poppins-regular": ("b0653084f9cb32182937a1419b2666839234a54fb0604632b160aa3002153bde", 8068),
+    "fonte-poppins-semibold": ("9ad5979a1f2cd7f90e04a16e35ec05a919b70867b60fa9907f45586bb69f589c", 8156),
+}
+NOMES = set(BLOCOS_V1_0_0) | {"sheetjs-js"}
+URL_BASE = "https://github.com/mbsbrands/omnitech-dependencies/releases/download/v1.1.0/"
+SHEETJS_URL = "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+SHEETJS_SHA256 = "0cb353f830d7288385492c83d277b058ddeac664ca51cf1393aa1fd3e2b70939"
 
 
 def nomes_proibidos() -> set[str]:
@@ -78,7 +93,7 @@ class TestManifesto(unittest.TestCase):
                     self.assertTrue((RAIZ / "LICENSES" / f"{licenca}.txt").is_file())
 
     def test_nomes_e_arquivos_sem_repeticao(self):
-        """Os nomes de bloco não se repetem, são os 11 combinados, e cada um tem arquivo próprio."""
+        """Os nomes de bloco não se repetem, são os 12 combinados, e cada um tem arquivo próprio."""
         nomes = [b["nome"] for b in self.m["blocos"]]
         self.assertEqual(len(nomes), len(set(nomes)))
         self.assertEqual(set(nomes), NOMES)
@@ -93,6 +108,30 @@ class TestManifesto(unittest.TestCase):
         self.assertRegex(self.m["versao"], r"^\d+\.\d+\.\d+$")
         self.assertTrue(self.m["url_base"].endswith(f"/v{self.m['versao']}/"))
         self.assertEqual(self.m["url_base"], URL_BASE)
+
+    def test_blocos_da_v1_0_0_sem_mudanca(self):
+        """Os 11 blocos da v1.0.0 continuam com o mesmo sha256 e o mesmo tamanho, na mesma ordem, e o novo vem no fim."""
+        nomes = [b["nome"] for b in self.m["blocos"]]
+        self.assertEqual(nomes, list(BLOCOS_V1_0_0) + ["sheetjs-js"])
+        for b in self.m["blocos"][:len(BLOCOS_V1_0_0)]:
+            with self.subTest(bloco=b["nome"]):
+                self.assertEqual((b["sha256"], b["bytes"]), BLOCOS_V1_0_0[b["nome"]])
+
+    def test_sheetjs(self):
+        """O bloco sheetjs-js é o xlsx.mini.min.js do SheetJS 0.20.3, do tarball oficial, Apache-2.0, para a skill de dados."""
+        b = {x["nome"]: x for x in self.m["blocos"]}["sheetjs-js"]
+        self.assertEqual(b["arquivo"], "xlsx.mini.min.js")
+        self.assertIn("0.20.3", b["versao"])
+        self.assertIn(SHEETJS_URL, b["origem"])
+        self.assertIn("package/dist/xlsx.mini.min.js", b["origem"])
+        self.assertEqual(b["licenca"], "Apache-2.0")
+        self.assertEqual(b["arquivo_licenca"], "LICENSES/Apache-2.0.txt")
+        self.assertEqual(b["sha256"], SHEETJS_SHA256)
+        self.assertEqual(b["bytes"], 279523)
+        self.assertEqual(b["bytes_gzip"], 86055)
+        self.assertEqual(b["usado_por"], ["dados"])
+        self.assertIn("rede", b["nota"])
+        self.assertIn("SheetJS", (RAIZ / "LICENSES" / "Apache-2.0.txt").read_text(encoding="utf-8"))
 
     def test_sem_nome_de_pessoa_nem_caminho_local(self):
         """O manifesto não contém nome de pessoa (de quem roda, lido do git e da máquina) nem caminho local."""
